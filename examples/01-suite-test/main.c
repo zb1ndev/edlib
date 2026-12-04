@@ -15,7 +15,7 @@
 // Macros defining the change and position
 #define EDIT_START          0
 #define EDIT_END            0
-#define EDIT_ACTION_TEXT    "MODIFIED_CONTENT_CHUNK\n"
+#define EDIT_ACTION_TEXT    "Hello World"
 
 #define VBUF_SIZE           (4 * 1024 * 1024)
 #define CHUNK_SIZE          (1 * 1024 * 1024)
@@ -26,6 +26,7 @@ static double get_elapsed_ms(struct timespec* start, struct timespec* end) {
 }
 
 int main(int argc, char* argv[]) {
+
     if (argc < 2) {
         fprintf(stderr, "Usage: %s <filename> [-r | --read-only]\n", argv[0]);
         return 1;
@@ -83,7 +84,6 @@ int main(int argc, char* argv[]) {
     clock_gettime(CLOCK_MONOTONIC, &ts_end);
     printf("[Timing] Step 1 (Open, mmap & madvise): %.3f ms\n", get_elapsed_ms(&ts_start, &ts_end));
 
-
     // --- STEP 2: Load into edlib and apply edit ---
     clock_gettime(CLOCK_MONOTONIC, &ts_start);
 
@@ -123,9 +123,9 @@ int main(int argc, char* argv[]) {
     clock_gettime(CLOCK_MONOTONIC, &ts_end);
     printf("[Timing] Step 2 (Edlib Load & Change):   %.3f ms\n", get_elapsed_ms(&ts_start, &ts_end));
 
-
     // --- STEP 3 (Optional / Read-Only mode): Read whole buffer into memory without writing ---
     if (read_only) {
+
         clock_gettime(CLOCK_MONOTONIC, &ts_start);
 
         int64_t total_length = ed_piece_buffer_length(&piece_buffer);
@@ -151,7 +151,9 @@ int main(int argc, char* argv[]) {
         clock_gettime(CLOCK_MONOTONIC, &ts_end);
         printf("[Timing] Step 3 (Read into memory only): %.3f ms\n", get_elapsed_ms(&ts_start, &ts_end));
         printf("Read-only mode enabled: File '%s' was NOT modified or written to.\n", filename);
+        
         return 0;
+
     }
 
     // --- STEP 4: Setup Temp File, vbuf expansion, and Chunked Writing ---
@@ -260,7 +262,6 @@ int main(int argc, char* argv[]) {
         fprintf(stderr, "Failed to write updated file.\n");
         return 1;
     }
-
 
     // --- STEP 5: Atomic Rename ---
     clock_gettime(CLOCK_MONOTONIC, &ts_start);
